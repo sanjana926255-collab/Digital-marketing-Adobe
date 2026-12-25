@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glowaura | Campaign Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--ink:#3d3035;--muted:#85757b;--rose:#b86e83;--pink:#f3dce2;--cream:#fffaf7;--line:#f0e6e7;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:#fbf6f4;color:var(--ink);font:15px/1.5 Inter,Arial,sans-serif}
+header{padding:34px max(22px,calc((100% - 1180px)/2));background:linear-gradient(120deg,#f5dfe4,#fff7f1);border-bottom:1px solid var(--line)}
+.kicker{text-transform:uppercase;letter-spacing:.18em;font-size:11px;color:#986779;font-weight:700}.brand{font-size:38px;letter-spacing:.12em;font-weight:800;margin:4px 0}.sub{color:#78676d}
+main{max-width:1180px;margin:26px auto;padding:0 20px}.notice{padding:12px 16px;border:1px solid #ead4dc;background:#fff8fa;border-radius:12px;color:#795b67;font-size:13px;margin-bottom:18px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}.toolbar select{border:1px solid #e4d3d8;border-radius:9px;padding:10px 14px;background:white;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 20px #6b455008}.label{font-size:12px;color:var(--muted)}.value{font-size:27px;font-weight:750;margin:4px 0}.hint{font-size:11px;color:#9a7a85}
+.panels{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:14px}.panel h3{font-size:15px;margin:0 0 14px}.chartbox{height:270px;position:relative}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+footer{max-width:1180px;margin:22px auto 42px;padding:0 20px;color:var(--muted);font-size:12px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.panels{grid-template-columns:1fr}}@media(max-width:440px){.grid{grid-template-columns:1fr}.brand{font-size:30px}}
+</style></head><body>
+<header><div class="kicker">Sanvaya Enterprises Ltd. presents</div><div class="brand">GLOWAURA</div><div class="sub">Glow naturally. Shine confidently. · 30-day digital campaign overview</div></header>
+<main>
+<div class="notice"><strong>Academic simulation dashboard:</strong> Every figure below is an illustrative planning target/sample dataset, not live ad-platform data or actual campaign results. Currency: INR.</div>
+<div class="toolbar"><div><strong>Campaign performance overview</strong><div class="label">Planning period: 30 days · Campaign: #GlowWithConfidence</div></div><label class="label">Filter platform &nbsp;<select id="platform"><option value="All">All platforms</option><option>Instagram</option><option>Google Ads</option><option>Facebook</option><option>Snapchat</option><option>LinkedIn</option></select></label></div>
+<section class="grid">
+<div class="card"><div class="label">Planned media budget</div><div class="value" id="budget">₹1,00,000</div><div class="hint">Proposed allocation</div></div>
+<div class="card"><div class="label">Illustrative impressions</div><div class="value" id="impressions">5,00,000</div><div class="hint">Awareness target</div></div>
+<div class="card"><div class="label">Illustrative clicks</div><div class="value" id="clicks">12,000</div><div class="hint" id="ctr">CTR: 2.40%</div></div>
+<div class="card"><div class="label">Illustrative orders</div><div class="value" id="orders">300</div><div class="hint" id="cpa">CPA: ₹333</div></div>
+</section>
+<section class="panels">
+<div class="panel"><h3>Proposed budget allocation</h3><div class="chartbox"><canvas id="budgetChart"></canvas></div></div>
+<div class="panel"><h3>Illustrative campaign funnel</h3><div class="chartbox"><canvas id="funnelChart"></canvas></div></div>
+<div class="panel"><h3>Platform spend mix</h3><div class="chartbox"><canvas id="spendChart"></canvas></div></div>
+<div class="panel"><h3>Platform planning data</h3><div style="overflow-x:auto"><table><thead><tr><th>Platform</th><th>Budget</th><th>Clicks</th><th>Orders</th></tr></thead><tbody id="platformRows"></tbody></table></div></div>
+</section>
+</main><footer>Glowaura · Digital Marketing Skill Development Project · Sample targets only. Replace with actual Google Ads, Meta, Snapchat and analytics exports before reporting real performance.</footer>
+<script>
+const rows=[
+{p:'Instagram',b:35000,i:180000,c:4800,l:600,o:120,r:120000},
+{p:'Google Ads',b:30000,i:90000,c:4200,l:600,o:120,r:120000},
+{p:'Facebook',b:15000,i:110000,c:1800,l:180,o:36,r:36000},
+{p:'Snapchat',b:10000,i:90000,c:900,l:90,o:18,r:18000},
+{p:'LinkedIn',b:10000,i:30000,c:300,l:30,o:6,r:6000}
+];
+const fmt=n=>new Intl.NumberFormat('en-IN').format(n), money=n=>'₹'+fmt(n);
+const palette=['#bd788c','#e2aebc','#d9b7a7','#9e8791','#d6c4bb'];
+const common={responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8}}}};
+let budgetChart,funnelChart,spendChart;
+function draw(){
+const selected=document.getElementById('platform').value, data=selected==='All'?rows:rows.filter(x=>x.p===selected);
+const sum=k=>data.reduce((a,x)=>a+x[k],0), b=sum('b'),i=sum('i'),c=sum('c'),o=sum('o'),l=sum('l');
+document.getElementById('budget').textContent=money(b);document.getElementById('impressions').textContent=fmt(i);document.getElementById('clicks').textContent=fmt(c);document.getElementById('orders').textContent=fmt(o);
+document.getElementById('ctr').textContent='CTR: '+(i?((c/i)*100).toFixed(2):'0.00')+'%';document.getElementById('cpa').textContent='CPA: '+money(o?b/o:0);
+document.getElementById('platformRows').innerHTML=data.map(x=>'<tr><td>'+x.p+'</td><td>'+money(x.b)+'</td><td>'+fmt(x.c)+'</td><td>'+fmt(x.o)+'</td></tr>').join('');
+[budgetChart,funnelChart,spendChart].forEach(x=>x&&x.destroy());
+budgetChart=new Chart(document.getElementById('budgetChart'),{type:'doughnut',data:{labels:data.map(x=>x.p),datasets:[{data:data.map(x=>x.b),backgroundColor:palette,borderWidth:2,borderColor:'#fff'}]},options:{...common,cutout:'62%'}});
+funnelChart=new Chart(document.getElementById('funnelChart'),{type:'bar',data:{labels:['Impressions','Clicks','Leads','Orders'],datasets:[{label:'Illustrative volume',data:[i,c,l,o],backgroundColor:['#e9c4ce','#d6a0b0','#c18498','#9d647a'],borderRadius:7}]},options:{...common,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#f3eaec'}},x:{grid:{display:false}}}}});
+spendChart=new Chart(document.getElementById('spendChart'),{type:'bar',data:{labels:data.map(x=>x.p),datasets:[{label:'Budget (₹)',data:data.map(x=>x.b),backgroundColor:palette,borderRadius:7}]},options:{...common,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,grid:{color:'#f3eaec'}},y:{grid:{display:false}}}}});
+}
+document.getElementById('platform').addEventListener('change',draw);draw();
+</script></body></html>
